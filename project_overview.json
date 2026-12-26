@@ -1,0 +1,75 @@
+{
+  "project_title": "Hooters Wing It",
+  "design_doc": "LORE_AND_REFERENCE_GUIDE.md",
+  "engine": "9:16 Portrait Mobile-First HTML5 PWA (Playable Now on Phone & Desktop) -> Godot 4.x Target",
+  "genre": "Single-Screen Retro Arcade Service Action (Tapper-Inspired)",
+  "camera_perspective": "Fixed 9:16 portrait single-screen top-down / slight 3/4 retro arcade overhead view",
+  "core_loop": "Snap between 4 sports-bar table lanes, pour frothy draft beers at the taps, drop and fry crispy chicken wings at the rear fryer without burning them, slide the right order down each lane, catch returning empty mugs and baskets, and grab mid-lane tips to trigger Game Day Rush freezes.",
+  "art_direction": {
+    "style": "Authentic 16-bit retro arcade pixel art (SNES / 1983 Bally Midway Tapper homage) with vibrant Hooters orange (#FF6B00), warm amber wood counters, glowing neon signs, and crisp dark outlines",
+    "resolution_target": "480x270 native pixel canvas scaled integer-sharp"
+  },
+  "playable_characters": [
+    {
+      "name": "Sunny",
+      "signature_theme": "Speed Server & Tap Master",
+      "visual_notes": "High brown ponytail, crisp white sporty tank top with tiny orange owl emblem, bright orange athletic shorts (#FF6B00), striped crew socks, white-and-orange retro sneakers"
+    }
+  ],
+  "supporting_cast": [
+    {
+      "name": "Chef Sizzle",
+      "role": "Wing Line Cook / Optional P2 Co-op",
+      "visual_notes": "Handlebar mustache, bright orange bandana, white cook shirt and butcher apron with flame patch, dark work trousers"
+    },
+    {
+      "name": "Hootie",
+      "role": "Sports-Bar Owl Mascot & Bonus Round Host",
+      "visual_notes": "Golden-brown and cream feathers, wide cartoon eyes, bright orange sports sweatband, striped referee whistle lanyard, orange sneakers"
+    }
+  ],
+  "core_stations": {
+    "beer_taps": {
+      "location": "Right end of each of the 4 horizontal table/bar lanes",
+      "action": "Hold/tap [Space] or [Z] facing left to pour a frosty beer mug and slide it down the lane",
+      "risk": "Sliding a mug down an empty lane or missing a returning empty mug shatters the mug and costs a life"
+    },
+    "wing_fryer": {
+      "location": "Far-right kitchen wall directly behind the service aisle (2 fryer baskets)",
+      "action": "Step right or press [E] / [X] to drop raw wings (3s sizzle timer), grab golden-crispy basket, snap to a lane, and slide it down the bar",
+      "risk": "Leaving wings in the fryer past the golden window burns them (must dump to trash, losing precious seconds)"
+    },
+    "tip_pickups": {
+      "location": "Dropped mid-lane by satisfied customers",
+      "action": "Run down a lane to grab a tip bill (+500 pts) and trigger a 3-second Game Day Hype Cheer that pauses all advancing customers"
+    }
+  },
+  "customer_archetypes": [
+    {
+      "name": "Jersey Regular",
+      "orders": "Draft Beer",
+      "behavior": "Steady march pace; 1 mug pushes them halfway back, 2nd mug finishes them off (or 1 mug if near the door)."
+    },
+    {
+      "name": "Foam-Finger Superfan",
+      "orders": "Crispy Wings",
+      "behavior": "Fast and hype; demands a hot wing basket. Pushing them back drops bonus tips often."
+    },
+    {
+      "name": "Biker Regular",
+      "orders": "Beer or Wings",
+      "behavior": "Heavy boot stride; slides empty mugs/baskets back at higher speed."
+    },
+    {
+      "name": "Wing Champion",
+      "orders": "Beer + Wings Combo",
+      "behavior": "Tanky heavyweight regular; requires both a Beer AND a Wing Basket to satisfy completely!"
+    }
+  ],
+  "shifts_and_progression": [
+    "Shift 1: Happy Hour Warmup (Draft Beers only - classic Tapper muscle memory)",
+    "Shift 2: Wing Wednesday (Draft Beers + 2-basket Wing Fryer introduced)",
+    "Shift 3: Game Day Rush (Combo orders, faster returns, Tip Hype Cheers)",
+    "Bonus Stage: Hootie's Halftime Shell Game (track the unshaken cold mug / hottest wing basket)"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Hooters Wing It",
+  "short_name": "Wing It",
+  "description": "Single-screen retro arcade Tapper + Wing Fryer game! Pour draft beers, fry crispy wings, catch returning empties, and survive Game Day Rush.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#140a05",
+  "theme_color": "#ff6b00",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
