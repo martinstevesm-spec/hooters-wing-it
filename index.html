@@ -218,10 +218,17 @@
   let hootiePop = 0; // >0 shows Hootie cheering at top!
   let chefCheer = 0;
 
+  const chef = {
+    y: 464,
+    targetY: 464,
+    actionTimer: 0
+  };
+
   const player = {
     lane: 0,
     x: AISLE_X,
     targetX: null, // For mobile tap-to-sprint catching empties/tips!
+    grabbingFryer: null, // Fryer ID Sunny is moving over to grab hot wings from
     holding: null, // null | 'wings'
     facingRight: false,
     pourCooldown: 0,
@@ -251,8 +258,12 @@
     player.lane = 0;
     player.x = AISLE_X;
     player.targetX = null;
+    player.grabbingFryer = null;
     player.holding = null;
     player.facingRight = false;
+    chef.y = 464;
+    chef.targetY = 464;
+    chef.actionTimer = 0;
     resetFryers();
     state = 'playing';
     hootiePop = 2.0;
@@ -326,54 +337,61 @@
     remainingToSpawn--;
   }
 
+  function finishFryerGrab() {
+    if (player.grabbingFryer === null) return;
+    const f = fryers[player.grabbingFryer];
+    player.grabbingFryer = null;
+    if (f && f.state === 'ready' && !player.holding) {
+      f.state = 'idle';
+      f.timer = 0;
+      player.holding = 'wings';
+      beep(880, 0.1, 'triangle', 0.1, 220);
+      popups.push({ text: 'HOT WINGS!', x: f.x - 16, y: f.y, color: '#38d966', life: 0.85 });
+      addRipple(f.x + f.w / 2, f.y + f.h / 2, '#38d966');
+    }
+  }
+
   function interactFryer(preferredIndex = null) {
     const order = preferredIndex !== null
       ? [fryers[preferredIndex], fryers[1 - preferredIndex]]
       : [fryers[player.lane <= 1 ? 0 : 1], fryers[player.lane <= 1 ? 1 : 0]];
 
-    player.targetX = null;
-
-    // 1) Hands free + ready basket -> Grab crispy wings!
+    // 1) Hands free + ready basket -> Sunny moves over to the fryer to grab the hot wings!
     if (!player.holding) {
       const readyF = order.find(f => f.state === 'ready');
       if (readyF) {
-        readyF.state = 'idle';
-        readyF.timer = 0;
-        player.holding = 'wings';
         player.lane = readyF.id === 0 ? 1 : 2;
-        player.x = AISLE_X;
-        player.facingRight = false;
-        beep(880, 0.1, 'triangle', 0.1, 220);
-        popups.push({ text: 'HOT WINGS!', x: readyF.x - 16, y: readyF.y, color: '#38d966', life: 0.85 });
+        player.grabbingFryer = readyF.id;
+        player.targetX = AISLE_X + 16;
+        player.facingRight = true;
+        beep(520, 0.06, 'triangle', 0.07, 140);
         addRipple(readyF.x + readyF.w / 2, readyF.y + readyF.h / 2, '#38d966');
         return;
       }
     }
 
-    // 2) Burnt basket -> Dump!
+    // 2) Burnt basket -> Chef Sizzle moves over & dumps it (Sunny stays on her lane!)
     const burntF = order.find(f => f.state === 'burnt');
     if (burntF) {
       burntF.state = 'idle';
       burntF.timer = 0;
-      player.lane = burntF.id === 0 ? 1 : 2;
-      player.x = AISLE_X + 6;
-      player.facingRight = true;
+      chef.targetY = burntF.y + 62;
+      chef.actionTimer = 0.55;
       beep(170, 0.12, 'sawtooth', 0.08, -50);
-      popups.push({ text: 'DUMPED!', x: burntF.x - 10, y: burntF.y, color: '#ff5252', life: 0.8 });
+      popups.push({ text: 'CHEF DUMPED!', x: burntF.x - 20, y: burntF.y, color: '#ff5252', life: 0.8 });
       addRipple(burntF.x + burntF.w / 2, burntF.y + burntF.h / 2, '#ff5252');
       return;
     }
 
-    // 3) Idle fryer -> Drop raw wings!
+    // 3) Idle fryer -> Chef Sizzle moves over & starts cooking wings (Sunny stays on her lane!)
     const idleF = order.find(f => f.state === 'idle');
     if (idleF) {
       idleF.state = 'cooking';
       idleF.timer = 0;
-      player.lane = idleF.id === 0 ? 1 : 2;
-      player.x = AISLE_X + 6;
-      player.facingRight = true;
+      chef.targetY = idleF.y + 62;
+      chef.actionTimer = 0.65;
       beep(300, 0.14, 'sawtooth', 0.06, 170);
-      popups.push({ text: 'FRYING!', x: idleF.x - 6, y: idleF.y, color: '#ffd166', life: 0.8 });
+      popups.push({ text: 'CHEF FRYING!', x: idleF.x - 18, y: idleF.y, color: '#ffd166', life: 0.8 });
       addRipple(idleF.x + idleF.w / 2, idleF.y + idleF.h / 2, '#ffd166');
       return;
     }
@@ -476,6 +494,7 @@
 
     // Only shoot/serve when tapping the lane Sunny is ALREADY at!
     // Tapping a different lane moves Sunny there without firing automatically.
+    if (player.grabbingFryer !== null) finishFryerGrab();
     if (bestLane !== player.lane) {
       player.lane = bestLane;
       player.x = AISLE_X;
@@ -546,13 +565,17 @@
 
     if (hootiePop > 0) hootiePop -= dt;
     if (chefCheer > 0) chefCheer -= dt;
+    if (chef.actionTimer > 0) chef.actionTimer -= dt;
+    const cdy = chef.targetY - chef.y;
+    if (Math.abs(cdy) > 2) chef.y += Math.sign(cdy) * Math.min(Math.abs(cdy), 260 * dt);
+    else chef.y = chef.targetY;
 
     if (state === 'life_lost') {
       stateTimer -= dt;
       if (stateTimer <= 0) {
         customers = customers.map(c => ({ ...c, x: Math.max(42, c.x - 95) }));
         items = [];
-        player.x = AISLE_X; player.targetX = null; player.holding = null;
+        player.x = AISLE_X; player.targetX = null; player.grabbingFryer = null; player.holding = null;
         state = 'playing';
       }
       return;
@@ -583,8 +606,12 @@
       player.bob += dt * 14;
     } else if (player.targetX !== null) {
       const dx = player.targetX - player.x;
-      if (Math.abs(dx) < 6) {
-        if (player.targetX < AISLE_X - 4) {
+      if (Math.abs(dx) < 5) {
+        if (player.grabbingFryer !== null) {
+          // Reached the fryer pass -> grab the hot wings & step back to the bar!
+          finishFryerGrab();
+          player.targetX = AISLE_X;
+        } else if (player.targetX < AISLE_X - 4) {
           // Reached target tip/empty -> dash back to tap!
           player.targetX = AISLE_X;
         } else {
@@ -608,6 +635,7 @@
         if (f.timer >= 2.4) {
           f.state = 'ready';
           f.timer = 0;
+          chef.targetY = f.y + 62;
           chefCheer = 1.4;
           beep(988, 0.12, 'triangle', 0.09);
           popups.push({ text: 'WINGS UP!', x: f.x - 14, y: f.y - 6, color: '#38d966', life: 1.0 });
@@ -872,9 +900,12 @@
       rect(f.x - 10, f.y + 28, 14, 5, '#1b1f24');
       rect(f.x - 9, f.y + 29, 8, 3, '#ff6b00');
 
-      // Wings sizzling inside oil
-      if (f.state !== 'idle') {
-        const wc = f.state === 'burnt' ? '#17110e' : f.state === 'ready' ? '#e5590c' : '#d68944';
+      // Wings sizzling inside oil (lifts up as a steaming basket when READY!)
+      if (f.state === 'ready') {
+        const liftBob = Math.round(Math.sin(clock * 10) * 1.5);
+        drawWings(f.x + 13, f.y + 22 + liftBob, false);
+      } else if (f.state !== 'idle') {
+        const wc = f.state === 'burnt' ? '#17110e' : '#d68944';
         const b = f.state === 'cooking' ? Math.round(Math.sin(clock * 20) * 1.5) : 0;
         rect(f.x + 10, f.y + 18 + b, 10, 7, wc);
         rect(f.x + 24, f.y + 24 - b, 10, 7, wc);
@@ -910,9 +941,9 @@
       }
     }
 
-    // Chef Sizzle keeping an eye on the fryers!
-    const chefBob = chefCheer > 0 ? Math.abs(Math.sin(clock * 16)) * 5 : 0;
-    drawSprite(sprites.chefSide, KITCHEN_X + 36, 464 - chefBob, 46, false);
+    // Chef Sizzle actively tending whichever fryer was tapped!
+    const chefBounce = (chefCheer > 0 || chef.actionTimer > 0) ? Math.abs(Math.sin(clock * 16)) * 5 : 0;
+    drawSprite(sprites.chefSide, KITCHEN_X + 44, chef.y - chefBounce, 46, false);
 
     // Steam puffs
     for (const s of steamPuffs) {
