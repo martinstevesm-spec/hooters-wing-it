@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hooters-wing-it-v2';
+const CACHE_NAME = 'hooters-wing-it-v3';
 const ASSETS = [
   './',
   './index.html',
