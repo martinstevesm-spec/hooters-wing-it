@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hooters-wing-it-v1';
+const CACHE_NAME = 'hooters-wing-it-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -30,6 +30,19 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
+  // Network-first for HTML so updates show up immediately on refresh, fallback to cache offline
+  if (e.request.mode === 'navigate' || e.request.url.endsWith('.html')) {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+          return res;
+        })
+        .catch(() => caches.match(e.request))
+    );
+    return;
+  }
   e.respondWith(
     caches.match(e.request).then((cached) => cached || fetch(e.request))
   );

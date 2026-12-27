@@ -474,7 +474,18 @@
       return;
     }
 
-    // Otherwise: snap to that lane & serve Beer / slide carried Wings!
+    // Only shoot/serve when tapping the lane Sunny is ALREADY at!
+    // Tapping a different lane moves Sunny there without firing automatically.
+    if (bestLane !== player.lane) {
+      player.lane = bestLane;
+      player.x = AISLE_X;
+      player.targetX = null;
+      player.facingRight = false;
+      addRipple(AISLE_X, LANE_YS[bestLane] + 4, '#ffffff');
+      beep(340, 0.04, 'square', 0.04);
+      return;
+    }
+
     serveLane(bestLane);
   });
 
@@ -1089,9 +1100,9 @@
 
       ctx.fillStyle = '#ffffff';
       ctx.font = 'bold 10px monospace';
-      ctx.fillText('TAP ANY BAR LANE = POUR BEER', W / 2, 326);
-      ctx.fillText('TAP WING FRYER = COOK / GRAB WINGS', W / 2, 346);
-      ctx.fillText('TAP LANE AGAIN = SLIDE HOT WINGS', W / 2, 366);
+      ctx.fillText('TAP ANOTHER LANE = MOVE THERE', W / 2, 326);
+      ctx.fillText('TAP YOUR CURRENT LANE = SHOOT BEER', W / 2, 346);
+      ctx.fillText('TAP FRYER = COOK / GRAB HOT WINGS', W / 2, 366);
       ctx.fillText('TAP EMPTIES & $ TIPS = SPRINT CATCH!', W / 2, 386);
       ctx.fillStyle = '#b0bec5';
       ctx.font = '9px monospace';
